@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Consultation API</title>
+</head>
+<body>
+    <h2>Test Consultation API</h2>
+    
+    <div>
+        <label>Token:</label><br>
+        <input type="text" id="token" style="width: 500px" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OWY0NDllMTYwMDg0M2FkZjRiYzY4MmQiLCJlbWFpbCI6InBhdGllbnRAbWVkaXN5bmMuY29tIiwicm9sZSI6InBhdGllbnQiLCJpYXQiOjE3Nzc2MjQ3OTUsImV4cCI6MTc3ODIyOTU5NX0.RK__sb5cYiWbzkGI2OilO8zkL0YuRnAJgDhA2hj1xk0">
+    </div>
+    <br>
+    <div>
+        <label>Symptoms (comma separated):</label><br>
+        <input type="text" id="symptoms" value="chest pain" style="width: 500px">
+    </div>
+    <br>
+    <div>
+        <label>Notes:</label><br>
+        <textarea id="notes" style="width: 500px" rows="3">Test consultation</textarea>
+    </div>
+    <br>
+    <button onclick="addConsultation()">Add Consultation</button>
+    <br><br>
+    <div id="result" style="white-space: pre-wrap; background: #f0f0f0; padding: 10px; border-radius: 5px;"></div>
+
+    <script>
+        async function addConsultation() {
+            const token = document.getElementById('token').value;
+            const symptoms = document.getElementById('symptoms').value.split(',').map(s => s.trim());
+            const notes = document.getElementById('notes').value;
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Loading...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/patient/consultation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ symptoms, notes, tests: [] })
+                });
+                
+                const data = await response.json();
+                resultDiv.innerHTML = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
